@@ -72,8 +72,9 @@ Non-paired quantitative comparison
 2. **Sample**: randomly pick 2000 synthetic images (`shuffle(seed=42)`) for a fixed, reproducible subset
 3. **Resize**: all images to `224 x 224`
 4. **Normalize**: convert to `float32` and scale pixel values to the `0-1` range
-5. **Next:** apply the same preprocessing to the real images
-6. **Next:** compute quantitative non-paired metrics between the real and synthetic sets
+5. **Real images**: randomly sample 2000 images from the Kermany2018 train set (`seed = 42`) and apply the same preprocessing
+6. **Features**: extract 2048-dim features from both sets using a pretrained InceptionV3 (ImageNet)
+7. **Metrics**: compute FID and KID on the features, plus pixel-intensity statistics
 
 ---
 
@@ -105,7 +106,7 @@ pip install datasets huggingface_hub tensorflow scikit-learn matplotlib seaborn 
 
 Open the notebook in Google Colab or Jupyter and run the cells in order.
 
-🔗 [Open the notebook in Colab](https://colab.research.google.com/drive/1e0McaJxk8gncX9vgzrMf89gFLKktKj9T?usp=sharing)
+🔗 [Open the notebook in Colab](https://colab.research.google.com/drive/1e0McaJxk8gncX9vgzrMf89gFLKktKj9T#scrollTo=pxwmeeamDbVZ)
 
 > 🔑 The Kaggle dataset downloads through `kagglehub`. You may need Kaggle credentials set up.
 
@@ -113,9 +114,27 @@ Open the notebook in Google Colab or Jupyter and run the cells in order.
 
 ## 📊 Results
 
-### Current status
+### Quantitative comparison (2000 real vs 2000 synthetic images)
 
-Data loading and preprocessing for the synthetic set are done. Metric comparison with the real set is the next step.
+| Metric | Value | Meaning |
+|--------|-------|---------|
+| FID | 54.07 | Distance between real and synthetic features (lower = more similar) |
+| KID | 0.0398 +/- 0.0021 | Same idea as FID, more stable on small sets (lower = more similar) |
+| Mean intensity | Real 0.194, Synthetic 0.237 | Average brightness per image |
+| Std intensity | Real 0.196, Synthetic 0.205 | Average contrast per image |
+| Wasserstein distance (mean intensity) | 0.0493 | Difference between the two brightness distributions (lower = more similar) |
+
+### Key findings
+
+- FID and KID show a **moderate gap**: the synthetic images are not identical to the real ones in feature space.
+- Synthetic images are **slightly brighter** on average (0.237 vs 0.194) and their brightness is more spread out, while contrast is similar (0.205 vs 0.196).
+- The intensity histograms overlap but are not the same: real images cluster around 0.1-0.2, synthetic images have a wider spread.
+
+### Limitations
+
+- Only 2000 images per set were used, not the full datasets.
+- Features come from an ImageNet-trained InceptionV3, not an OCT-specific model, so the FID here is not directly comparable to FID values from other papers.
+- Real images were sampled from all four classes together, not class by class.
 
 ### Dataset summary
 
@@ -124,6 +143,8 @@ Data loading and preprocessing for the synthetic set are done. Metric comparison
 | Synthetic images available | 26,848 |
 | Synthetic image size (original) | 512 x 512, RGB |
 | Synthetic images sampled | 2,000 (seed = 42) |
+| Real images available (train) | 83,484 |
+| Real images sampled | 2,000 (seed = 42) |
 | Size after preprocessing | 224 x 224 x 3 |
 | Pixel range after normalization | 0 to 1 (float32) |
 | Real dataset classes | CNV, DME, DRUSEN, NORMAL |
@@ -142,7 +163,4 @@ Data loading and preprocessing for the synthetic set are done. Metric comparison
 
 ## 👩‍💻 Author
 
-**Sri Vyshnavi Nuka**, Poojitha
-
-- GitHub: [Nuka-Sri-Vyshnavi](https://github.com/Nuka-Sri-Vyshnavi)
-- LinkedIn: [srivyshnavinuka](https://linkedin.com/in/srivyshnavinuka)
+**Sri Vyshnavi Nuka**,Poojitha
